@@ -1,10 +1,18 @@
+from collections import deque
+from datetime import datetime
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from app.schemas import CalculateRequest, CalculateResponse
+
+from app.schemas import (
+    CalculateRequest,
+    CalculateResponse,
+    HistoryItem,
+    HistoryResponse,
+)
 
 app = FastAPI(title="FullStack Calculator API")
 
-# 允许前端页面跨域访问后端
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -15,6 +23,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+HISTORY_LIMIT = 10
+history: deque[HistoryItem] = deque(maxlen=HISTORY_LIMIT)
+
 
 @app.get("/health")
 async def health_check():
@@ -24,7 +35,7 @@ async def health_check():
 
 @app.post("/api/calculate", response_model=CalculateResponse)
 async def calculate(payload: CalculateRequest):
-    """接收一个数学表达式字符串，返回计算结果。"""
+    """接收数学表达式，计算成功后自动记入历史。"""
     expression = payload.expression.strip()
     if not expression:
         raise HTTPException(status_code=400, detail="表达式不能为空")
@@ -40,4 +51,26 @@ async def calculate(payload: CalculateRequest):
     except Exception:
         raise HTTPException(status_code=422, detail="表达式格式无效，无法计算")
 
+    history.appendleft(
+        HistoryItem(
+            expression=expression,
+            result=result,
+            created_at=datetime.now().isoformat(timespec="seconds"),
+        )
+    )
+
     return CalculateResponse(expression=expression, result=result)
+
+
+@app.get("/api/history", response_model=HistoryResponse)
+async def get_history():
+    """返回最近的计算历史，最新的在最前面。"""
+    items = list(history)
+    return HistoryResponse(items=items, count=len(items))
+
+
+@app.delete("/api/history")
+async def clear_history():
+    """清空全部历史记录。"""
+    history.clear()
+    return {"status": "cleared"}
