@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全栈计算器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="calculator">
+        <h1>全栈计算器</h1>
+        <p class="hint">输入一个数学表达式，例如 <code>(10 - 4) / 2</code></p>
+
+        <input
+            id="expression"
+            type="text"
+            placeholder="请输入表达式"
+            autocomplete="off"
+        />
+
+        <button id="calculate-btn">计算</button>
+
+        <div id="result" class="result">结果会显示在这里</div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
