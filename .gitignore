@@ -1,0 +1,25 @@
+# ===== 系统与编辑器 =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# ===== 全层级通用 =====
+node_modules/
+**/node_modules/
+.env
+**/.env
+
+# ===== 前端构建产物 =====
+dist/
+build/
+.next/
+out/
+
+# ===== 后端 Python 专属 =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
