@@ -1,13 +1,79 @@
 const API_BASE = "http://127.0.0.1:8000";
 
-const input = document.getElementById("expression");
-const button = document.getElementById("calculate-btn");
+const display = document.getElementById("expression-display");
 const resultDiv = document.getElementById("result");
+const keypad = document.querySelector(".keypad");
 const historyList = document.getElementById("history-list");
 const clearHistoryBtn = document.getElementById("clear-history-btn");
 
+/* 当前表达式，用字符串管理，所有输入都改这个变量 */
+let expression = "";
 
-/* ---------- 历史记录渲染 ---------- */
+/* ---------- 显示同步 ---------- */
+
+function updateDisplay() {
+    display.textContent = expression || "0";
+}
+
+function setResult(text, type) {
+    resultDiv.textContent = text;
+    resultDiv.classList.remove("error", "success");
+    if (type) resultDiv.classList.add(type);
+}
+
+/* ---------- 基础操作 ---------- */
+
+function insertChar(char) {
+    expression += char;
+    updateDisplay();
+}
+
+function backspace() {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+}
+
+function clearAll() {
+    expression = "";
+    updateDisplay();
+    setResult("等待计算");
+}
+
+/* ---------- 计算 ---------- */
+
+async function calculate() {
+    const expr = expression.trim();
+    if (!expr) {
+        setResult("请输入表达式", "error");
+        return;
+    }
+
+    setResult("计算中…");
+
+    try {
+        const response = await fetch(`${API_BASE}/api/calculate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ expression: expr }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            setResult("错误：" + (data.detail || "请求失败"), "error");
+            return;
+        }
+
+        setResult("= " + data.result, "success");
+        expression = String(data.result);
+        updateDisplay();
+        await loadHistory();
+    } catch (err) {
+        setResult("网络错误：" + err.message, "error");
+    }
+}
+
+/* ---------- 历史记录 ---------- */
 
 async function loadHistory() {
     try {
@@ -16,7 +82,6 @@ async function loadHistory() {
         const data = await response.json();
         renderHistory(data.items);
     } catch (err) {
-        // 历史加载失败不打扰用户，控制台留个记录即可
         console.warn("加载历史失败：", err);
     }
 }
@@ -46,75 +111,100 @@ function renderHistory(items) {
         li.appendChild(exprSpan);
         li.appendChild(resultSpan);
 
-        // 点击历史项，把表达式填回输入框
         li.addEventListener("click", () => {
-            input.value = item.expression;
-            input.focus();
+            expression = item.expression;
+            updateDisplay();
+            setResult("已载入历史表达式");
         });
 
         historyList.appendChild(li);
     }
 }
 
-
-/* ---------- 计算 ---------- */
-
-button.addEventListener("click", async () => {
-    const expression = input.value.trim();
-    resultDiv.classList.remove("error");
-
-    if (!expression) {
-        resultDiv.textContent = "请输入表达式";
-        resultDiv.classList.add("error");
-        return;
-    }
-
-    resultDiv.textContent = "计算中…";
-
+async function clearHistory() {
     try {
-        const response = await fetch(`${API_BASE}/api/calculate`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ expression }),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            resultDiv.textContent = "错误：" + (data.detail || "请求失败");
-            resultDiv.classList.add("error");
-            return;
-        }
-
-        resultDiv.textContent = "结果：" + data.result;
-        await loadHistory();
-    } catch (err) {
-        resultDiv.textContent = "网络错误：" + err.message;
-        resultDiv.classList.add("error");
-    }
-});
-
-
-/* ---------- 清空历史 ---------- */
-
-clearHistoryBtn.addEventListener("click", async () => {
-    try {
-        const response = await fetch(`${API_BASE}/api/history`, {
-            method: "DELETE",
-        });
-
+        const response = await fetch(`${API_BASE}/api/history`, { method: "DELETE" });
         if (!response.ok) {
             alert("清空失败，请稍后重试");
             return;
         }
-
         await loadHistory();
     } catch (err) {
         alert("网络错误：" + err.message);
     }
+}
+
+/* ---------- 按钮点击（事件委托） ---------- */
+
+keypad.addEventListener("click", (event) => {
+    const btn = event.target.closest("button.key");
+    if (!btn) return;
+
+    const value = btn.dataset.value;
+    const action = btn.dataset.action;
+
+    if (value !== undefined) {
+        insertChar(value);
+    } else if (action === "clear") {
+        clearAll();
+    } else if (action === "backspace") {
+        backspace();
+    } else if (action === "calculate") {
+        calculate();
+    }
 });
 
+/* ---------- 键盘输入 ---------- */
 
-/* ---------- 页面加载时先拉一次历史 ---------- */
+const KEY_TO_ACTION = {
+    Enter: "calculate",
+    "=": "calculate",
+    Backspace: "backspace",
+    Escape: "clear",
+};
 
+document.addEventListener("keydown", (event) => {
+    const key = event.key;
+
+    if (/^[0-9.()]$/.test(key) || ["+", "-", "*", "/"].includes(key)) {
+        insertChar(key);
+        flashKey(key);
+        event.preventDefault();
+        return;
+    }
+
+    const action = KEY_TO_ACTION[key];
+    if (!action) return;
+
+    if (action === "calculate") calculate();
+    else if (action === "backspace") backspace();
+    else if (action === "clear") clearAll();
+
+    flashKey(key);
+    event.preventDefault();
+});
+
+/* 键盘触发时，给对应按钮加短暂高亮 */
+function flashKey(key) {
+    let selector = null;
+
+    if (key === "Enter" || key === "=") selector = '[data-action="calculate"]';
+    else if (key === "Backspace") selector = '[data-action="backspace"]';
+    else if (key === "Escape") selector = '[data-action="clear"]';
+    else selector = `[data-value="${key}"]`;
+
+    const btn = keypad.querySelector(selector);
+    if (!btn) return;
+
+    btn.classList.add("key-active");
+    setTimeout(() => btn.classList.remove("key-active"), 120);
+}
+
+/* ---------- 清空历史按钮 ---------- */
+
+clearHistoryBtn.addEventListener("click", clearHistory);
+
+/* ---------- 初始化 ---------- */
+
+updateDisplay();
 loadHistory();

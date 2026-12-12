@@ -15,66 +15,49 @@ body {
 .calculator {
     width: 420px;
     max-width: 92vw;
-    padding: 28px;
+    padding: 24px;
     background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
 h1 {
-    margin: 0 0 8px;
-    font-size: 22px;
+    margin: 0 0 6px;
+    font-size: 20px;
     color: #1f2937;
 }
 
 .hint {
-    margin: 0 0 20px;
-    font-size: 13px;
+    margin: 0 0 16px;
+    font-size: 12px;
     color: #6b7280;
+    line-height: 1.5;
 }
 
-.hint code {
-    background: #eef2ff;
-    padding: 2px 6px;
-    border-radius: 4px;
+/* ===== 显示区 ===== */
+.display {
+    padding: 16px 18px;
+    background: #111827;
+    border-radius: 10px;
+    text-align: right;
+    overflow: hidden;
 }
 
-#expression {
-    width: 100%;
-    padding: 12px 14px;
-    font-size: 16px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    outline: none;
-    transition: border-color 0.15s;
+.expression-display {
+    min-height: 32px;
+    font-size: 26px;
+    font-weight: 600;
+    color: #f9fafb;
+    letter-spacing: 0.5px;
+    word-break: break-all;
 }
 
-#expression:focus {
-    border-color: #6366f1;
-}
-
-#calculate-btn {
-    width: 100%;
-    margin-top: 12px;
-    padding: 12px;
-    font-size: 16px;
-    color: #ffffff;
-    background: #6366f1;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-#calculate-btn:hover {
-    background: #4f46e5;
-}
-
+/* ===== 结果区 ===== */
 .result {
-    margin-top: 18px;
-    padding: 14px;
-    min-height: 48px;
-    font-size: 15px;
+    margin: 12px 0 18px;
+    padding: 10px 14px;
+    min-height: 40px;
+    font-size: 14px;
     color: #374151;
     background: #f9fafb;
     border: 1px dashed #d1d5db;
@@ -88,10 +71,80 @@ h1 {
     border-color: #fca5a5;
 }
 
-/* ===== 历史记录区域 ===== */
+.result.success {
+    color: #065f46;
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+}
+
+/* ===== 键盘 ===== */
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.key {
+    padding: 16px 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: #1f2937;
+    background: #f3f4f6;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.1s, transform 0.05s;
+    user-select: none;
+}
+
+.key:hover {
+    background: #e5e7eb;
+}
+
+.key:active,
+.key.key-active {
+    background: #d1d5db;
+    transform: scale(0.97);
+}
+
+.key-op {
+    color: #ffffff;
+    background: #6366f1;
+}
+
+.key-op:hover {
+    background: #4f46e5;
+}
+
+.key-op:active,
+.key-op.key-active {
+    background: #4338ca;
+}
+
+.key-fn {
+    color: #6b7280;
+    background: #e5e7eb;
+}
+
+.key-equals {
+    color: #ffffff;
+    background: #10b981;
+    font-weight: 700;
+}
+
+.key-equals:hover {
+    background: #059669;
+}
+
+.key-equals:active,
+.key-equals.key-active {
+    background: #047857;
+}
+
+/* ===== 历史记录（保持原有结构） ===== */
 .history {
-    margin-top: 24px;
-    padding-top: 18px;
+    margin-top: 22px;
+    padding-top: 16px;
     border-top: 1px solid #e5e7eb;
 }
 
@@ -104,7 +157,7 @@ h1 {
 
 .history-header h2 {
     margin: 0;
-    font-size: 16px;
+    font-size: 15px;
     color: #1f2937;
 }
 
@@ -128,7 +181,7 @@ h1 {
     margin: 0;
     padding: 0;
     list-style: none;
-    max-height: 220px;
+    max-height: 200px;
     overflow-y: auto;
 }
 

@@ -9,18 +9,42 @@
 <body>
     <main class="calculator">
         <h1>全栈计算器</h1>
-        <p class="hint">输入一个数学表达式，例如 <code>(10 - 4) / 2</code></p>
+        <p class="hint">
+            鼠标点按钮，或直接用键盘输入。Enter 计算，Backspace 退格，Esc 清空。
+        </p>
 
-        <input
-            id="expression"
-            type="text"
-            placeholder="请输入表达式"
-            autocomplete="off"
-        />
+        <div class="display">
+            <div id="expression-display" class="expression-display">0</div>
+        </div>
 
-        <button id="calculate-btn">计算</button>
+        <div id="result" class="result">等待计算</div>
 
-        <div id="result" class="result">结果会显示在这里</div>
+        <div class="keypad">
+            <button class="key key-fn" data-action="clear">C</button>
+            <button class="key key-fn" data-value="(">(</button>
+            <button class="key key-fn" data-value=")">)</button>
+            <button class="key key-op" data-value="/">÷</button>
+
+            <button class="key" data-value="7">7</button>
+            <button class="key" data-value="8">8</button>
+            <button class="key" data-value="9">9</button>
+            <button class="key key-op" data-value="*">×</button>
+
+            <button class="key" data-value="4">4</button>
+            <button class="key" data-value="5">5</button>
+            <button class="key" data-value="6">6</button>
+            <button class="key key-op" data-value="-">−</button>
+
+            <button class="key" data-value="1">1</button>
+            <button class="key" data-value="2">2</button>
+            <button class="key" data-value="3">3</button>
+            <button class="key key-op" data-value="+">+</button>
+
+            <button class="key" data-value="0">0</button>
+            <button class="key" data-value=".">.</button>
+            <button class="key key-fn" data-action="backspace">⌫</button>
+            <button class="key key-equals" data-action="calculate">=</button>
+        </div>
 
         <section class="history">
             <div class="history-header">
