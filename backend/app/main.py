@@ -131,7 +131,7 @@ async def calculate(payload: CalculateRequest):
     if not set(expression).issubset(allowed_chars):
         raise HTTPException(status_code=400, detail="表达式包含不允许的字符")
 
-    """eval(字符串, globals, locals) 三个参数：
+    """eval(字符串, globals, locals) 三个参数,该函数用来解析字符串为表达式并返回值：
     第一个：要执行的表达式字符串，比如 "1+2*3"
     第二个：求值时使用的全局命名空间。{"__builtins__": {}} 表示求值环境里没有任何内置函数——open、__import__、exec 全都不可用。
     第三个：局部命名空间，空字典。

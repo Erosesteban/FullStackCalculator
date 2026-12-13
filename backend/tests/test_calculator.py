@@ -1,10 +1,21 @@
+
+
+"""
+client 参数触发 client fixture，拿到 TestClient。
+client.get("/health") 发 GET 请求，走的是 main.py 里 @app.get("/health") 注册的路由。
+assert 是 Python 断言：条件为假就抛 AssertionError，pytest 捕获后标记这个测试失败。
+"""
 def test_health_returns_ok(client):
     """健康检查接口应返回 200 和 status=ok。"""
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
-
+"""
+json={...} 参数让 TestClient 自动把字典序列化成 JSON 请求体，并带上 Content-Type: application/json。
+这个测试不只验证“算对了”，还验证了“历史确实记了一条”。这是测试“副作用”的写法——计算接口的副作用就是往 history 里追加记录。
+count == 1 能成立，前提是 reset_history 在测试开始前把 history 清空了。
+"""
 def test_calculate_success(client):
     """正常表达式应返回 200，结果正确，且历史增加一条。"""
     response = client.post(
