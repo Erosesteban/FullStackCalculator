@@ -1,6 +1,6 @@
 # FullStack Calculator
 
-一个前后端分离的全栈计算器。前端提供计算器键盘与键盘输入，后端负责表达式校验、求值与计算历史管理。
+这是一个前后端分离的全栈计算器，是用来练手的全栈项目。前端提供计算器键盘与键盘输入，后端负责表达式校验、求值与计算历史管理。
 
 ## 功能
 
@@ -9,7 +9,6 @@
 - 自动记录最近 10 条成功计算，最新的在最前
 - 前端展示历史列表，点击可回填表达式，支持一键清空
 - 计算器键盘布局，同时支持物理键盘：`Enter` 计算、`Backspace` 退格、`Esc` 清空
-- 自动生成 Swagger 交互式 API 文档
 - 后端测试覆盖计算、错误分支与历史记录
 
 ## 技术栈
@@ -17,7 +16,7 @@
 | 层 | 技术 |
 |---|---|
 | 前端 | 原生 HTML / CSS / JavaScript |
-| 后端 | Python 3.13 · FastAPI · Uvicorn |
+| 后端 | Python · FastAPI · Uvicorn |
 | 数据校验 | Pydantic |
 | 测试 | pytest · httpx |
 
@@ -27,13 +26,13 @@
 FullStackCalculator/
 ├── backend/
 │   ├── app/
-│   │   ├── __init__.py
+│   │   ├── __init__.py       #用来标识包，无内容
 │   │   ├── main.py           # FastAPI 入口、CORS、路由、历史存储
 │   │   └── schemas.py        # 请求 / 响应 / 历史数据模型
 │   ├── tests/
-│   │   ├── conftest.py       # fixture：TestClient 与测试隔离
-│   │   └── test_calculator.py
-│   ├── pytest.ini
+│   │   ├── conftest.py       # fixture：TestClient 与测试隔离，在测试前后进行
+│   │   └── test_calculator.py # 测试的内容
+│   ├── pytest.ini            #指定测试的目录在哪   
 │   └── requirements.txt
 ├── frontend/
 │   ├── index.html
@@ -56,10 +55,6 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
-
-> macOS / Linux 激活命令：`source .venv/bin/activate`
-> 若 PowerShell 禁止运行脚本，先执行：
-> `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
 
 API 文档：http://127.0.0.1:8000/docs
 

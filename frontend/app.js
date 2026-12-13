@@ -1,3 +1,13 @@
+/*
+const：声明一个不能重新赋值的变量。API_BASE 绑定到那个字符串后，不能再 API_BASE = "别的"，否则报错。
+let：声明一个可以重新赋值的变量。expression 后面会不断被改（expression += "7"、expression = ""），所以用 let。
+------拿到页面元素--------------------
+document：浏览器提供的全局对象，代表整个页面。
+getElementById("xxx")：按 id 找元素。对应 HTML 里的 id="expression-display"。
+querySelector(".keypad")：按 CSS 选择器找元素。.keypad 就是选 class="keypad" 的元素。
+querySelector 只返回第一个匹配的；要找所有匹配的用 querySelectorAll。
+*/
+
 const API_BASE = "http://127.0.0.1:8000";
 
 const display = document.getElementById("expression-display");
@@ -10,7 +20,13 @@ const clearHistoryBtn = document.getElementById("clear-history-btn");
 let expression = "";
 
 /* ---------- 显示同步 ---------- */
-
+/*
+function 函数名(参数) { ... } 是标准写法。
+调用：updateDisplay()。
+函数体里可以访问外层的 display 和 expression（因为它们在同一个文件、外层作用域）。
+JS 里 ""（空字符串）是假值，所以 "" || "0" 返回 "0"；"7+3" || "0" 返回 "7+3"。
+这行的意思是“如果 expression 为空，就显示 0，否则显示 expression”。这是 JS 里处理“空值兜底”的惯用写法。
+*/
 function updateDisplay() {
     display.textContent = expression || "0";
 }
@@ -76,6 +92,8 @@ async function calculate() {
 /* ---------- 历史记录 ---------- */
 
 async function loadHistory() {
+    //async 表示“这个函数里有等待操作”，await 表示“在这里等一个异步操作完成，等待时让出 CPU”。
+    //fetch 发网络请求需要等，所以 calculate 是 async，fetch 前面加 await。
     try {
         const response = await fetch(`${API_BASE}/api/history`);
         if (!response.ok) return;
@@ -110,7 +128,7 @@ function renderHistory(items) {
 
         li.appendChild(exprSpan);
         li.appendChild(resultSpan);
-
+        //() => { ... } 是箭头函数，是 function() { ... } 的简写。() 里放参数，=> 后面是函数体。
         li.addEventListener("click", () => {
             expression = item.expression;
             updateDisplay();
